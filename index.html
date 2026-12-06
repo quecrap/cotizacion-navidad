@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Cotización | Cena Navideña</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Panel izquierdo: Configurador interactivo -->
+    <aside class="config-panel no-print" aria-label="Configurador de cotización">
+      <div class="config-header">
+        <span class="badge-gold">Propuesta Interactiva • Cena Navideña</span>
+        <h1>Personaliza tu Cotización</h1>
+        <p>Ajusta el menú, número de invitados y complementos para calcular tu inversión en tiempo real.</p>
+      </div>
+
+      <!-- 1. Selección de menú -->
+      <section class="control-card">
+        <div class="control-head">
+          <span class="step-num">01</span>
+          <h2>Elige tu menú</h2>
+        </div>
+        <div class="menu-cards" role="radiogroup" aria-label="Selección de menú">
+          <button type="button" class="menu-option active" data-menu="clasico" aria-checked="true" role="radio">
+            <div class="menu-option-top">
+              <span class="menu-option-title">Menú 1 | Clásico</span>
+              <span class="menu-option-price" data-menu-price="clasico">$550 <small>/pax</small></span>
+            </div>
+            <p class="menu-option-desc">Pavo horneado, jamón glaseado, pierna adobada, puré de papa, ensalada fresca y bollos.</p>
+          </button>
+
+          <button type="button" class="menu-option" data-menu="tradicional" aria-checked="false" role="radio">
+            <div class="menu-option-top">
+              <span class="menu-option-title">Menú 2 | Tradicional</span>
+              <span class="menu-option-price" data-menu-price="tradicional">$550 <small>/pax</small></span>
+            </div>
+            <p class="menu-option-desc">Pavo horneado, jamón glaseado, pierna adobada, frijoles puercos, ensalada de pasta y bollos.</p>
+          </button>
+
+          <button type="button" class="menu-option" data-menu="pozole" aria-checked="false" role="radio">
+            <div class="menu-option-top">
+              <span class="menu-option-title">Menú 3 | Especial con Pozole</span>
+              <span class="menu-option-price" data-menu-price="pozole">$600 <small>/pax</small></span>
+            </div>
+            <p class="menu-option-desc">Pavo horneado, jamón navideño, pozole de cerdo, frijoles puercos y ensalada de pasta.</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Número de invitados -->
+      <section class="control-card">
+        <div class="control-head">
+          <span class="step-num">02</span>
+          <h2>Número de invitados</h2>
+        </div>
+
+        <div class="guests-row">
+          <div class="stepper-lg">
+            <button type="button" class="btn-step" id="paxMinus" aria-label="Disminuir invitados">−</button>
+            <input type="number" id="paxInput" min="20" max="150" value="40" aria-label="Cantidad de personas" />
+            <button type="button" class="btn-step" id="paxPlus" aria-label="Aumentar invitados">+</button>
+          </div>
+          <span class="guests-unit">personas</span>
+        </div>
+
+        <input type="range" id="paxSlider" class="range-slider" min="20" max="150" step="1" value="40" aria-label="Deslizador de invitados" />
+
+        <div class="quick-chips" aria-label="Cantidades rápidas">
+          <button type="button" class="chip" data-pax="25">25 pax</button>
+          <button type="button" class="chip active" data-pax="40">40 pax</button>
+          <button type="button" class="chip" data-pax="60">60 pax</button>
+          <button type="button" class="chip" data-pax="80">80 pax</button>
+          <button type="button" class="chip" data-pax="100">100 pax</button>
+        </div>
+      </section>
+
+      <!-- 3. Brindis navideño y extras -->
+      <section class="control-card">
+        <div class="control-head">
+          <span class="step-num">03</span>
+          <h2>Brindis navideño y extras</h2>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Brindis navideño incluido</div>
+            <div class="toggle-sub" id="brindisHint">Incluye 8 botellas de 750 ml listas para servir (o -$50/pax sin brindis)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="brindisToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="brindis-type-wrap" id="brindisTypeWrap">
+          <span class="sub-label">Preferencia de bebida para brindis</span>
+          <div class="pill-group" role="radiogroup" aria-label="Tipo de brindis">
+            <button type="button" class="pill-btn active" data-brindis="Vino espumoso">Vino espumoso</button>
+            <button type="button" class="pill-btn" data-brindis="Sidra tradicional">Sidra tradicional</button>
+            <button type="button" class="pill-btn" data-brindis="Mixto 50/50">Mixto 50/50</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="extra-item">
+          <div>
+            <div class="extra-title">Botellas adicionales extra</div>
+            <div class="extra-price">+$300 MXN c/u (750 ml)</div>
+          </div>
+          <div class="stepper-sm">
+            <button type="button" class="btn-step-sm" data-extra="extraBottles" data-delta="-1" aria-label="Menos botellas extra">−</button>
+            <span id="extraBottlesVal">0</span>
+            <button type="button" class="btn-step-sm" data-extra="extraBottles" data-delta="1" aria-label="Más botellas extra">+</button>
+          </div>
+        </div>
+
+        <div class="extra-item">
+          <div>
+            <div class="extra-title">Pavo horneado adicional entero</div>
+            <div class="extra-price">+$1,450 MXN c/u</div>
+          </div>
+          <div class="stepper-sm">
+            <button type="button" class="btn-step-sm" data-extra="extraTurkeys" data-delta="-1" aria-label="Menos pavos extra">−</button>
+            <span id="extraTurkeysVal">0</span>
+            <button type="button" class="btn-step-sm" data-extra="extraTurkeys" data-delta="1" aria-label="Más pavos extra">+</button>
+          </div>
+        </div>
+
+        <div class="extra-item">
+          <div>
+            <div class="extra-title">Jamón navideño glaseado adicional</div>
+            <div class="extra-price">+$1,650 MXN c/u</div>
+          </div>
+          <div class="stepper-sm">
+            <button type="button" class="btn-step-sm" data-extra="extraHams" data-delta="-1" aria-label="Menos jamones extra">−</button>
+            <span id="extraHamsVal">0</span>
+            <button type="button" class="btn-step-sm" data-extra="extraHams" data-delta="1" aria-label="Más jamones extra">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Opciones de servicio y datos del evento -->
+      <section class="control-card">
+        <div class="control-head">
+          <span class="step-num">04</span>
+          <h2>Servicio, factura y datos</h2>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Incluir desechables si se requieren</div>
+            <div class="toggle-sub" id="disposablesHint">Platos, cubiertos y servilletas sin costo extra</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="disposablesToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Requiere factura fiscal (+16% IVA)</div>
+            <div class="toggle-sub">Desglosa Subtotal + IVA 16% en la cotización</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="ivaToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="fields-grid">
+          <label class="field">
+            <span>Nombre del cliente o empresa (opcional)</span>
+            <input type="text" id="clientNameInput" placeholder="Ej. Familia Pérez / Empresa ABC" maxlength="60" />
+          </label>
+          <label class="field">
+            <span>Fecha tentativa del evento (opcional)</span>
+            <input type="text" id="eventDateInput" placeholder="Ej. 20 de diciembre, 8:00 p.m." maxlength="50" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Acciones -->
+      <section class="actions-card">
+        <button type="button" class="btn-primary" id="whatsappOpenBtn">
+          Enviar resumen por WhatsApp
+        </button>
+        <div class="actions-secondary">
+          <button type="button" class="btn-outline" id="copyBtn">Copiar resumen</button>
+          <button type="button" class="btn-outline" id="printBtn">Imprimir / Guardar PDF</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Panel derecho: Hoja formal de cotización en vivo -->
+    <main class="preview-panel" id="quotePreviewSection">
+      <article class="quote-sheet" aria-label="Cotización formal generada">
+        <header class="sheet-header">
+          <div class="sheet-eyebrow">Propuesta de catering • Cena navideña</div>
+          <h2 class="sheet-title">COTIZACIÓN</h2>
+          <div class="sheet-subtitle" id="sheetMenuTitle">MENÚ 1 | CLÁSICO</div>
+
+          <div class="sheet-client-meta" id="sheetClientMeta" hidden></div>
+
+          <div class="sheet-pax-label">Servicio para</div>
+          <div class="sheet-pax-value" id="sheetPaxValue">40 PERSONAS</div>
+        </header>
+
+        <div class="sheet-section-label">Menú</div>
+        <div class="sheet-menu-box">
+          <div>
+            <div class="sheet-col-title">Proteínas y platillos</div>
+            <ul class="sheet-list" id="sheetProteins"></ul>
+          </div>
+          <div>
+            <div class="sheet-col-title" id="sheetSidesTitle">Guarniciones y brindis</div>
+            <ul class="sheet-list" id="sheetSides"></ul>
+          </div>
+        </div>
+        <div class="sheet-detail" id="sheetDetail" hidden></div>
+
+        <div class="sheet-block">
+          <div class="sheet-section-label">El servicio incluye</div>
+          <ul class="sheet-list" id="sheetIncludes"></ul>
+        </div>
+
+        <div class="sheet-extras-block" id="sheetExtrasBlock" hidden>
+          <div class="sheet-section-label">Desglose de inversión</div>
+          <div class="sheet-breakdown" id="sheetBreakdown"></div>
+        </div>
+
+        <div class="sheet-invest-label">Inversión total</div>
+        <div class="sheet-banner">
+          <div class="sheet-banner-price" id="sheetTotalPrice">$22,000 MXN</div>
+          <div class="sheet-banner-sub" id="sheetTotalSub">$550 MXN por persona • 40 personas</div>
+          <div class="sheet-banner-iva" id="sheetTotalIva" hidden></div>
+        </div>
+
+        <div class="sheet-block">
+          <div class="sheet-section-label">Condiciones generales</div>
+          <ul class="sheet-list" id="sheetConditions"></ul>
+          <div class="sheet-closing">Gracias por considerar nuestro servicio para su celebración.</div>
+        </div>
+
+        <footer class="sheet-footer">
+          Cotizaciones de catering | Precios en pesos mexicanos
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Barra fija inferior en móvil -->
+  <div class="mobile-bar no-print" aria-label="Resumen rápido móvil">
+    <div class="mobile-bar-info">
+      <span class="mobile-bar-label" id="mobileBarMeta">40 personas • Menú 1</span>
+      <strong class="mobile-bar-total" id="mobileBarTotal">$22,000 MXN</strong>
+    </div>
+    <a href="#quotePreviewSection" class="mobile-bar-btn">Ver cotización</a>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
