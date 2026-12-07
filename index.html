@@ -49,6 +49,14 @@
             </div>
             <p class="menu-option-desc">Pavo horneado, jamón navideño, pozole de cerdo, frijoles puercos y ensalada de pasta.</p>
           </button>
+
+          <button type="button" class="menu-option" data-menu="ligero" aria-checked="false" role="radio">
+            <div class="menu-option-top">
+              <span class="menu-option-title">Menú 4 | Clásico Ligero (2 Proteínas)</span>
+              <span class="menu-option-price" data-menu-price="ligero">$500 <small>/pax</small></span>
+            </div>
+            <p class="menu-option-desc">Solo pavo horneado, jamón navideño glaseado, puré de papa, ensalada fresca y bollos.</p>
+          </button>
         </div>
       </section>
 
@@ -79,30 +87,36 @@
         </div>
       </section>
 
-      <!-- 3. Brindis navideño y extras -->
+      <!-- 3. Bebida, brindis navideño y extras -->
       <section class="control-card">
         <div class="control-head">
           <span class="step-num">03</span>
-          <h2>Brindis navideño y extras</h2>
+          <h2>Bebida, brindis y extras</h2>
         </div>
 
-        <div class="toggle-row">
-          <div>
-            <div class="toggle-title">Brindis navideño incluido</div>
-            <div class="toggle-sub" id="brindisHint">Incluye 8 botellas de 750 ml listas para servir (o -$50/pax sin brindis)</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="brindisToggle" checked />
-            <span class="slider"></span>
-          </label>
+        <span class="sub-label">Bebida incluida en el evento</span>
+        <div class="pill-group drink-mode-group" role="radiogroup" aria-label="Modo de bebida">
+          <button type="button" class="pill-btn drink-mode-btn active" data-drink-mode="brindis">Brindis (Sidra/Espumoso)</button>
+          <button type="button" class="pill-btn drink-mode-btn" data-drink-mode="agua">Agua fresca (-$50/pax)</button>
+          <button type="button" class="pill-btn drink-mode-btn" data-drink-mode="none">Sin bebida (-$60/pax)</button>
         </div>
+        <div class="toggle-sub" id="brindisHint" style="margin-top: 8px;">Incluye 8 botellas de 750 ml listas para servir</div>
 
         <div class="brindis-type-wrap" id="brindisTypeWrap">
           <span class="sub-label">Preferencia de bebida para brindis</span>
           <div class="pill-group" role="radiogroup" aria-label="Tipo de brindis">
-            <button type="button" class="pill-btn active" data-brindis="Vino espumoso">Vino espumoso</button>
-            <button type="button" class="pill-btn" data-brindis="Sidra tradicional">Sidra tradicional</button>
-            <button type="button" class="pill-btn" data-brindis="Mixto 50/50">Mixto 50/50</button>
+            <button type="button" class="pill-btn brindis-pill active" data-brindis="Vino espumoso">Vino espumoso</button>
+            <button type="button" class="pill-btn brindis-pill" data-brindis="Sidra tradicional">Sidra tradicional</button>
+            <button type="button" class="pill-btn brindis-pill" data-brindis="Mixto 50/50">Mixto 50/50</button>
+          </div>
+        </div>
+
+        <div class="brindis-type-wrap" id="aguaTypeWrap" hidden>
+          <span class="sub-label">Sabor de agua fresca</span>
+          <div class="pill-group" role="radiogroup" aria-label="Sabor de agua fresca">
+            <button type="button" class="pill-btn agua-pill active" data-agua="Jamaica">Jamaica</button>
+            <button type="button" class="pill-btn agua-pill" data-agua="Horchata">Horchata</button>
+            <button type="button" class="pill-btn agua-pill" data-agua="Limón con chía">Limón c/chía</button>
           </div>
         </div>
 

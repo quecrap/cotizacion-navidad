@@ -4,7 +4,7 @@ const MENUS = {
     shortName: "Menú 1 | Clásico",
     subtitle: "MENÚ 1 | CLÁSICO",
     basePriceWithBrindis: 550,
-    proteins: (pax) => [
+    proteins: () => [
       "Pavo horneado",
       "Jamón navideño glaseado",
       "Pierna de cerdo adobada",
@@ -21,7 +21,7 @@ const MENUS = {
     shortName: "Menú 2 | Tradicional",
     subtitle: "MENÚ 2 | TRADICIONAL",
     basePriceWithBrindis: 550,
-    proteins: (pax) => [
+    proteins: () => [
       "Pavo horneado",
       "Jamón navideño glaseado",
       "Pierna de cerdo adobada",
@@ -57,10 +57,30 @@ const MENUS = {
       return `<strong>DETALLE:</strong> Pozole con ${meatKg} kg de carne de cerdo, ${cornKg} kg de maíz y caldo.`;
     },
   },
+  ligero: {
+    id: "ligero",
+    shortName: "Menú 4 | Clásico Ligero",
+    subtitle: "MENÚ 4 | CLÁSICO LIGERO (2 PROTEÍNAS)",
+    basePriceWithBrindis: 500,
+    proteins: () => [
+      "Pavo horneado",
+      "Jamón navideño glaseado",
+    ],
+    sides: [
+      "Puré de papa cremoso",
+      "Ensalada fresca de temporada",
+      "Bollos individuales",
+    ],
+    detail: () => "",
+  },
 };
 
 const PRICES = {
-  brindisDiscountPerPax: 50,
+  drinkAdjustments: {
+    brindis: 0,
+    agua: -50,
+    none: -60,
+  },
   extraBottle: 300,
   extraTurkey: 1450,
   extraHam: 1650,
@@ -70,8 +90,9 @@ const PRICES = {
 const state = {
   menu: "clasico",
   pax: 40,
-  brindisIncluded: true,
+  drinkMode: "brindis", // "brindis" | "agua" | "none"
   brindisType: "Vino espumoso",
+  aguaFlavor: "Jamaica",
   extraBottles: 0,
   extraTurkeys: 0,
   extraHams: 0,
@@ -98,6 +119,10 @@ function getSuggestedBottles(pax) {
   return Math.ceil(pax / 6) + (pax >= 30 ? 1 : 0);
 }
 
+function getAguaLiters(pax) {
+  return Math.ceil(pax * 0.5);
+}
+
 function getStaffCount(pax) {
   if (pax <= 29) return 2;
   if (pax <= 55) return 3;
@@ -114,9 +139,7 @@ function clampPax(value) {
 
 function computeTotals() {
   const menuObj = MENUS[state.menu];
-  const pricePerPax = state.brindisIncluded
-    ? menuObj.basePriceWithBrindis
-    : menuObj.basePriceWithBrindis - PRICES.brindisDiscountPerPax;
+  const pricePerPax = menuObj.basePriceWithBrindis + PRICES.drinkAdjustments[state.drinkMode];
 
   const menuSubtotal = pricePerPax * state.pax;
   const extrasBottlesCost = state.extraBottles * PRICES.extraBottle;
@@ -146,17 +169,17 @@ function computeTotals() {
     balance,
     effectivePerPax,
     suggestedBottles: getSuggestedBottles(state.pax),
+    aguaLiters: getAguaLiters(state.pax),
     staffCount: getStaffCount(state.pax),
   };
 }
 
 function updateMenuOptionPrices() {
+  const delta = PRICES.drinkAdjustments[state.drinkMode];
   Object.keys(MENUS).forEach((key) => {
     const el = document.querySelector(`[data-menu-price="${key}"]`);
     if (!el) return;
-    const p = state.brindisIncluded
-      ? MENUS[key].basePriceWithBrindis
-      : MENUS[key].basePriceWithBrindis - PRICES.brindisDiscountPerPax;
+    const p = MENUS[key].basePriceWithBrindis + delta;
     el.innerHTML = `$${p} <small>/pax</small>`;
   });
 }
@@ -172,11 +195,24 @@ function render() {
     btn.classList.toggle("active", Number(btn.dataset.pax) === state.pax);
   });
 
-  document.getElementById("brindisHint").textContent = state.brindisIncluded
-    ? `Incluye ${calc.suggestedBottles} botellas de 750 ml listas para servir (o -$50/pax sin brindis)`
-    : `Brindis desactivado (-$50/pax aplicado sobre menú base)`;
+  const hintEl = document.getElementById("brindisHint");
+  const brindisWrap = document.getElementById("brindisTypeWrap");
+  const aguaWrap = document.getElementById("aguaTypeWrap");
 
-  document.getElementById("brindisTypeWrap").style.display = state.brindisIncluded ? "block" : "none";
+  if (state.drinkMode === "brindis") {
+    hintEl.textContent = `Incluye ${calc.suggestedBottles} botellas de 750 ml listas para servir`;
+    brindisWrap.hidden = false;
+    aguaWrap.hidden = true;
+  } else if (state.drinkMode === "agua") {
+    hintEl.textContent = `Incluye ${calc.aguaLiters} L de agua fresca de ${state.aguaFlavor.toLowerCase()} (vasos y hielo) en lugar de sidra`;
+    brindisWrap.hidden = true;
+    aguaWrap.hidden = false;
+  } else {
+    hintEl.textContent = "Sin bebida incluida (-$60/pax aplicado sobre menú con brindis)";
+    brindisWrap.hidden = true;
+    aguaWrap.hidden = true;
+  }
+
   document.getElementById("extraBottlesVal").textContent = state.extraBottles;
   document.getElementById("extraTurkeysVal").textContent = state.extraTurkeys;
   document.getElementById("extraHamsVal").textContent = state.extraHams;
@@ -210,15 +246,21 @@ function render() {
   }
   document.getElementById("sheetProteins").innerHTML = proteins.map((item) => `<li>${item}</li>`).join("");
 
-  // Sides & Brindis list
+  // Sides & Drink list
   const sides = [...calc.menuObj.sides];
-  document.getElementById("sheetSidesTitle").textContent = state.brindisIncluded
-    ? "Guarniciones y brindis"
-    : "Guarniciones";
-  if (state.brindisIncluded) {
+  const sidesTitleEl = document.getElementById("sheetSidesTitle");
+  if (state.drinkMode === "brindis") {
+    sidesTitleEl.textContent = "Guarniciones y brindis";
     sides.push(
       `<strong>Brindis navideño incluido</strong> <em>(${state.brindisType.toLowerCase()}, ${calc.suggestedBottles} botellas 750 ml)</em>`
     );
+  } else if (state.drinkMode === "agua") {
+    sidesTitleEl.textContent = "Guarniciones y bebida";
+    sides.push(
+      `<strong>Agua fresca de sabor incluida</strong> <em>(${state.aguaFlavor.toLowerCase()}, ${calc.aguaLiters} L en lugar de sidra)</em>`
+    );
+  } else {
+    sidesTitleEl.textContent = "Guarniciones";
   }
   if (state.extraBottles > 0) {
     sides.push(
@@ -243,9 +285,13 @@ function render() {
     "Traslado de alimentos al evento.",
     `${calc.staffCount} personas para montaje, servicio de buffet y desmontaje.`,
   ];
-  if (state.brindisIncluded) {
+  if (state.drinkMode === "brindis") {
     includes.push(
       `Brindis navideño incluido para ${state.pax} invitados (${calc.suggestedBottles} botellas de ${state.brindisType.toLowerCase()} listas para servir).`
+    );
+  } else if (state.drinkMode === "agua") {
+    includes.push(
+      `Agua fresca de ${state.aguaFlavor.toLowerCase()} lista para servir (${calc.aguaLiters} L, vasos y hielo).`
     );
   }
   includes.push(
@@ -325,11 +371,13 @@ function buildWhatsAppText() {
   ];
   if (state.clientName.trim()) lines.push(`• *Cliente:* ${state.clientName.trim()}`);
   if (state.eventDate.trim()) lines.push(`• *Fecha tentativa:* ${state.eventDate.trim()}`);
-  lines.push(
-    state.brindisIncluded
-      ? `• *Brindis:* Incluido (${calc.suggestedBottles} botellas de ${state.brindisType.toLowerCase()})`
-      : `• *Brindis:* No incluido`
-  );
+  if (state.drinkMode === "brindis") {
+    lines.push(`• *Brindis:* Incluido (${calc.suggestedBottles} botellas de ${state.brindisType.toLowerCase()})`);
+  } else if (state.drinkMode === "agua") {
+    lines.push(`• *Bebida:* Agua fresca de ${state.aguaFlavor.toLowerCase()} (${calc.aguaLiters} L en lugar de sidra)`);
+  } else {
+    lines.push(`• *Bebida:* Sin bebida incluida`);
+  }
   if (state.extraBottles > 0) lines.push(`• *Botellas extra:* ${state.extraBottles}`);
   if (state.extraTurkeys > 0) lines.push(`• *Pavo adicional:* ${state.extraTurkeys}`);
   if (state.extraHams > 0) lines.push(`• *Jamón adicional:* ${state.extraHams}`);
@@ -388,15 +436,26 @@ function bindEvents() {
     });
   });
 
-  document.getElementById("brindisToggle").addEventListener("change", (e) => {
-    state.brindisIncluded = e.target.checked;
-    render();
+  document.querySelectorAll(".drink-mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.drinkMode = btn.dataset.drinkMode;
+      document.querySelectorAll(".drink-mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      render();
+    });
   });
 
-  document.querySelectorAll(".pill-btn").forEach((btn) => {
+  document.querySelectorAll(".brindis-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.brindisType = btn.dataset.brindis;
-      document.querySelectorAll(".pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".brindis-pill").forEach((b) => b.classList.toggle("active", b === btn));
+      render();
+    });
+  });
+
+  document.querySelectorAll(".agua-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.aguaFlavor = btn.dataset.agua;
+      document.querySelectorAll(".agua-pill").forEach((b) => b.classList.toggle("active", b === btn));
       render();
     });
   });
